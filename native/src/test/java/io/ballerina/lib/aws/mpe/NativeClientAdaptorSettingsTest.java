@@ -62,9 +62,7 @@ class NativeClientAdaptorSettingsTest {
 
     private static MarketplaceEntitlementClient client(String endpoint, ClientSettings settings) {
         return NativeClientAdaptor.buildClient(new ConnectionConfig(Region.US_EAST_1,
-                StaticCredentialsProvider.create(AwsBasicCredentials.create(
-                        System.getenv().getOrDefault("BALLERINA_AWS_TEST_ACCESS_KEY_ID", "AKIATEST"),
-                        System.getenv().getOrDefault("BALLERINA_AWS_TEST_SECRET_ACCESS_KEY", "secret"))),
+                StaticCredentialsProvider.create(AwsBasicCredentials.create("AKIATEST", "secret")),
                 map("customEndpoint", endpoint), settings));
     }
 
