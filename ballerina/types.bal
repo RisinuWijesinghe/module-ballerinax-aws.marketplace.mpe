@@ -22,6 +22,10 @@ import ballerinax/aws.auth;
 # Represents the connection configuration for the AWS Marketplace Entitlement service client.
 public type ConnectionConfig record {|
     *aws:ClientConfig;
+    # Client settings for the STS and SSO calls of the credential provider (assume-role, web identity and IAM Identity
+    # Center), used as given instead of the settings above. When it is not set, those calls use the settings above.
+    # It is ignored for credentials that make no such calls
+    aws:ClientConfig credentialProviderConfig?;
     # Authentication configuration: any standard credential source supported by
     # AWS — static credentials, an AWS profile, STS assume-role,
     # web identity (OIDC), IAM Identity Center (SSO), an external credential

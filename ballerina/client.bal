@@ -33,6 +33,7 @@ public isolated client class Client {
     # + return - The `mpe:Client` or an `mpe:Error` if the initialization failed
     public isolated function init(*ConnectionConfig configs) returns Error? {
         aws:logInsecureClientConfig(configs?.secureSocket, "aws.marketplace.mpe");
+        aws:logInsecureClientConfig(configs?.credentialProviderConfig?.secureSocket, "aws.marketplace.mpe");
         return self.externInit(configs);
     }
 
