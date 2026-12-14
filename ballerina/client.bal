@@ -32,9 +32,13 @@ public isolated client class Client {
     # + configs - The AWS MPE client configurations
     # + return - The `mpe:Client` or an `mpe:Error` if the initialization failed
     public isolated function init(*ConnectionConfig configs) returns Error? {
-        aws:logInsecureClientConfig(configs?.secureSocket, "aws.marketplace.mpe");
-        aws:logInsecureClientConfig(configs?.credentialProviderConfig?.secureSocket, "aws.marketplace.mpe");
-        return self.externInit(configs);
+        Error? result = self.externInit(configs);
+        if result is () {
+            // Logged only for a client that was created, once per client
+            aws:logInsecureClientConfig(configs?.secureSocket, "aws.marketplace.mpe");
+            aws:logInsecureClientConfig(configs?.credentialProviderConfig?.secureSocket, "aws.marketplace.mpe");
+        }
+        return result;
     }
 
     isolated function externInit(ConnectionConfig configs) returns Error? =
