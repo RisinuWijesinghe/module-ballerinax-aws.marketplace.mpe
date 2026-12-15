@@ -24,7 +24,8 @@ public type ConnectionConfig record {|
     *aws:ClientConfig;
     # Client settings for the STS and SSO calls of the credential provider (assume-role, web identity and IAM Identity
     # Center), used as given instead of the settings above. When it is not set, those calls use the settings above.
-    # It is ignored for credentials that make no such calls
+    # Used only for the assume-role, web identity and IAM Identity Center credentials set in `auth`. A `secureSocket`
+    # that turns off a TLS check logs a warning whatever the `auth`
     aws:ClientConfig credentialProviderConfig?;
     # Authentication configuration: any standard credential source supported by
     # AWS — static credentials, an AWS profile, STS assume-role,
