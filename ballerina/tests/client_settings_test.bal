@@ -154,3 +154,35 @@ function testNegativeRetryCountFailsAtInit() {
     });
     test:assertTrue(result is Error, "a negative retry count must fail at init");
 }
+
+// A plain-HTTP forward proxy: the SDK sends the request to it in absolute form with the Basic credentials.
+const int STUB_PROXY_PORT = 28447;
+string? lastProxyAuthorization = ();
+
+listener http:Listener stubProxyListener = new (STUB_PROXY_PORT);
+
+service / on stubProxyListener {
+    resource function post [string... path](http:Request request) returns http:Response|error {
+        lastProxyAuthorization = check request.getHeader("Proxy-Authorization");
+        http:Response response = new;
+        response.setPayload({"Entitlements": [{"ProductCode": STUB_PRODUCT_CODE}]}, "application/x-amz-json-1.1");
+        return response;
+    }
+}
+
+// The proxy credentials are sent by the SDK's own Apache client, which needs commons-codec (from ballerinax/aws).
+@test:Config {groups: ["client-settings"]}
+function testStaticCredentialsCallGoesThroughTheProxyWithCredentials() returns error? {
+    lastProxyAuthorization = ();
+    Client mpe = check new ({
+        region: aws:US_EAST_1,
+        auth: {accessKeyId: "AKIATEST", secretAccessKey: "secret"},
+        endpoint: {customEndpoint: "http://mpe.stub.invalid"},
+        proxy: {host: "localhost", port: STUB_PROXY_PORT, userName: "user", password: "pass"}
+    });
+    EntitlementsResponse response = check mpe->getEntitlements(productCode = STUB_PRODUCT_CODE);
+    test:assertEquals(response.entitlements[0].productCode, STUB_PRODUCT_CODE);
+    string? authorization = lastProxyAuthorization;
+    test:assertTrue(authorization is string && authorization.startsWith("Basic "), "no Basic Proxy-Authorization");
+    check mpe.close();
+}
