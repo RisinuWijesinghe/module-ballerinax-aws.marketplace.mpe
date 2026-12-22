@@ -21,11 +21,6 @@ import ballerinax/aws.auth;
 
 # Represents the connection configuration for the AWS Marketplace Entitlement service client.
 public type ConnectionConfig record {|
-    *aws:ClientConfig;
-    # Client settings for the STS and SSO calls of the credential provider (assume-role, web identity and IAM Identity
-    # Center), used as given instead of the settings above. When it is not set, those calls use the settings above.
-    # Used only for the assume-role, web identity and IAM Identity Center credentials set in `auth`
-    aws:ClientConfig credentialProviderConfig?;
     # Authentication configuration: any standard credential source supported by
     # AWS — static credentials, an AWS profile, STS assume-role,
     # web identity (OIDC), IAM Identity Center (SSO), an external credential
@@ -37,6 +32,12 @@ public type ConnectionConfig record {|
     # Optional endpoint options: FIPS/dualstack variants, or a custom
     # endpoint override (e.g. LocalStack, VPC interface endpoints)
     aws:EndpointConfig endpoint?;
+    // Client settings shared across the AWS connectors
+    *aws:ClientConfig;
+    # Client settings for the STS and SSO calls of the credential provider (assume-role, web identity and IAM Identity
+    # Center), used as given instead of the settings above. When it is not set, those calls use the settings above.
+    # Used only for the assume-role, web identity and IAM Identity Center credentials set in `auth`
+    aws:ClientConfig credentialProviderConfig?;
 |};
 
 # Represents the parameters used for the `GetEntitlements` operation.
